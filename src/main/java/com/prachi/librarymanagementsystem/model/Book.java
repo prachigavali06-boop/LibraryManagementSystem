@@ -1,47 +1,54 @@
 package com.prachi.librarymanagementsystem.model;
 
-public class Book {
-    private int bookId;
-    private String title;
+import com.prachi.librarymanagementsystem.interfaces.Borrowable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Book extends LibraryItem implements Borrowable {
+    private static final Logger logger =
+            LoggerFactory.getLogger(Book.class);
     private String author;
-    private boolean available;
 
     public Book(int bookId, String title, String author) {
-        this.bookId = bookId;
-        this.title = title;
+        super(bookId,title);
         this.author = author;
-        this.available = true;
-    }
-
-    public int getBookId() {
-        return bookId;
-    }
-
-    public void setBookId(int bookId) {
-        this.bookId = bookId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
     }
 
     public String getAuthor() {
         return author;
     }
 
-    public void setAuthor(String author) {
-        this.author = author;
+
+    @Override
+    public void issueItem() {
+        if (!isAvailable()) {
+            logger.warn("Book is already issued: {}", getTitle());
+            return;
+        }
+
+        setAvailable(false);
+        logger.info("Book issued successfully: {}", getTitle());
     }
 
-    public boolean isAvailable() {
-        return available;
+
+    @Override
+    public void returnItem() {
+        if (isAvailable()) {
+            logger.warn("Book is already available: {}", getTitle());
+            return;
+        }
+
+        setAvailable(true);
+        logger.info("Book returned successfully: {}", getTitle());
     }
 
-    public void setAvailable(boolean available) {
-        this.available = available;
+    @Override
+    public void displayDetails() {
+        System.out.println(
+                "Book ID: " + getItemId() +
+                        ", Title: " + getTitle() +
+                        ", Author: " + author +
+                        ", Available: " + isAvailable()
+        );
     }
 }

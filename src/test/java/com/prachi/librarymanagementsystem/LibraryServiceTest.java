@@ -1,5 +1,6 @@
 package com.prachi.librarymanagementsystem.service;
-
+import com.prachi.librarymanagementsystem.model.Magazine;
+import com.prachi.librarymanagementsystem.model.LibraryItem;
 import com.prachi.librarymanagementsystem.exception.BookNotFoundException;
 import com.prachi.librarymanagementsystem.model.Book;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,7 @@ class LibraryServiceTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(102, result.getBookId());
+        assertEquals(102, result.getItemId());
         assertEquals("Effective Java", result.getTitle());
     }
 
@@ -77,7 +78,7 @@ class LibraryServiceTest {
                 () -> libraryService.searchBook(999)
         );
 
-        assertEquals("Book with ID 999 not found.", exception.getMessage());
+        assertEquals("Library item with ID 999 not found.", exception.getMessage());
     }
 
 
@@ -216,4 +217,89 @@ class LibraryServiceTest {
         );
     }
 
+    @Test
+    void testAddMagazine() {
+
+        LibraryService libraryService = new LibraryService();
+
+        Magazine magazine = new Magazine(
+                201, "Tech Today", "Tech Publications", 5
+        );
+
+        libraryService.addMagazine(magazine);
+
+        LibraryItem result = libraryService.searchItem(201);
+
+        assertNotNull(result);
+        assertEquals("Tech Today", result.getTitle());
+        assertTrue(result.isAvailable());
+    }
+
+    @Test
+    void testIssueAndReturnMagazine() {
+
+        LibraryService libraryService = new LibraryService();
+
+        Magazine magazine = new Magazine(
+                202, "Science Today", "Science Publications", 10
+        );
+
+        libraryService.addMagazine(magazine);
+
+        libraryService.issueItem(202);
+
+        assertFalse(magazine.isAvailable());
+
+        libraryService.returnItem(202);
+
+        assertTrue(magazine.isAvailable());
+    }
+
+    @Test
+    void testDuplicateIdAcrossBookAndMagazine() {
+
+        LibraryService libraryService = new LibraryService();
+
+        Book book = new Book(301, "Java Basics", "James Gosling");
+
+        Magazine magazine = new Magazine(
+                301, "Tech Today", "Tech Publications", 5
+        );
+
+        libraryService.addBook(book);
+        libraryService.addMagazine(magazine);
+
+        LibraryItem result = libraryService.searchItem(301);
+
+        assertTrue(result instanceof Book);
+        assertEquals("Java Basics", result.getTitle());
+    }
+
+    @Test
+    void testBlankMagazinePublisher() {
+        LibraryService libraryService = new LibraryService();
+
+        Magazine magazine = new Magazine(
+                401, "Tech Today", "", 5
+        );
+
+        libraryService.addMagazine(magazine);
+
+        assertThrows(BookNotFoundException.class,
+                () -> libraryService.searchItem(401));
+    }
+
+    @Test
+    void testInvalidMagazineIssueNumber() {
+        LibraryService libraryService = new LibraryService();
+
+        Magazine magazine = new Magazine(
+                402, "Science Today", "Science Publications", -1
+        );
+
+        libraryService.addMagazine(magazine);
+
+        assertThrows(BookNotFoundException.class,
+                () -> libraryService.searchItem(402));
+    }
 }
