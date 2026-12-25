@@ -1,17 +1,29 @@
 # LibraryManagementSystem
-A Java-based Library Management System developed using Core Java and Maven. This project demonstrates object-oriented programming, book management operations, input validation, custom exception handling, logging, and unit testing.
+
+A Java-based Library Management System developed using Core Java and Maven. This project demonstrates object-oriented programming, library item management, input validation, custom exception handling, logging, and unit testing.
+
+The application supports different types of library items, including Books and Magazines, using inheritance, abstraction, encapsulation, and polymorphism.
 
 ## Features
 
-- **Add Books:** Add books with unique IDs, titles, and author names.
-- **Display Books:** View all available books and their current status.
-- **Search Books:** Search for books using their unique ID.
-- **Issue Books:** Issue available books to users.
-- **Return Books:** Return previously issued books.
-- **Input Validation:** Validate book IDs, titles, authors, and duplicate entries.
-- **Exception Handling:** Handle missing books using a custom `BookNotFoundException`.
-- **Logging:** Record application events using SLF4J and Logback.
-- **Unit Testing:** Test application functionality using JUnit 5.
+- **Add Library Items:** Add books and magazines with unique IDs and required details.
+- **Display Library Items:** View all books and magazines with their current availability status.
+- **Search Items:** Search for library items using their unique ID.
+- **Issue Items:** Issue available books and magazines.
+- **Return Items:** Return previously issued library items.
+- **Input Validation:** Validate item IDs, titles, authors, publishers, magazine issue numbers, and duplicate entries.
+- **Exception Handling:** Handle missing library items using custom exception handling.
+- **Logging:** Record application events, warnings, and errors using SLF4J and Logback.
+- **Unit Testing:** Verify application functionality and edge cases using JUnit 5.
+
+## OOP Concepts Implemented
+
+| Concept | Implementation |
+|---|---|
+| Inheritance | `Book` and `Magazine` extend the abstract `LibraryItem` class. |
+| Encapsulation | Class fields are private and accessed through appropriate methods. |
+| Abstraction | `LibraryItem` is an abstract class, and `Borrowable` defines an interface contract. |
+| Polymorphism | The `displayDetails()` method provides different implementations for books and magazines. |
 
 ## Technologies Used
 
@@ -33,8 +45,12 @@ LibraryManagementSystem/
 │   │   ├── java/
 │   │   │   └── com/prachi/librarymanagementsystem/
 │   │   │       ├── Main.java
+│   │   │       ├── interfaces/
+│   │   │       │   └── Borrowable.java
 │   │   │       ├── model/
-│   │   │       │   └── Book.java
+│   │   │       │   ├── LibraryItem.java
+│   │   │       │   ├── Book.java
+│   │   │       │   └── Magazine.java
 │   │   │       ├── service/
 │   │   │       │   └── LibraryService.java
 │   │   │       └── exception/
@@ -46,7 +62,8 @@ LibraryManagementSystem/
 │   └── test/
 │       └── java/
 │           └── com/prachi/librarymanagementsystem/
-│               └── LibraryServiceTest.java
+│               └── service/
+│                   └── LibraryServiceTest.java
 │
 ├── pom.xml
 └── README.md
@@ -80,32 +97,50 @@ mvn test
 
 The application demonstrates:
 
-1. Adding multiple books.
-2. Displaying all books.
-3. Searching for a book by ID.
-4. Issuing and returning books.
-5. Handling invalid book IDs and missing books.
-6. Logging application events and errors.
+1. Adding multiple books and magazines.
+2. Displaying all library items.
+3. Searching for items by ID.
+4. Issuing and returning books and magazines.
+5. Handling invalid IDs and missing library items.
+6. Rejecting invalid item details.
+7. Logging successful operations, warnings, and errors.
 
 ## Testing
 
 JUnit 5 is used to test:
 
-- Adding books successfully.
-- Preventing duplicate book IDs.
-- Searching for books.
-- Handling book-not-found exceptions.
+- Adding books and magazines successfully.
+- Preventing duplicate item IDs across different item types.
+- Searching for library items.
+- Handling item-not-found exceptions.
 - Issuing and returning books.
+- Issuing and returning magazines.
 - Preventing repeated issue and return operations.
-- Validating invalid book IDs.
+- Validating invalid item IDs.
 - Rejecting blank titles and author names.
-- Handling null book inputs.
+- Rejecting blank magazine publishers.
+- Rejecting invalid magazine issue numbers.
+- Handling null library item inputs.
+
+**Total: 17 unit tests passing.**
+
+## Design Notes
+
+- `LibraryItem` acts as the common abstract parent class for library entities.
+- `Book` and `Magazine` inherit common properties such as item ID, title, and availability.
+- `Borrowable` defines the contract for issuing and returning library items.
+- `LibraryService` manages different item types using `List<LibraryItem>`.
+- Runtime polymorphism allows each library item to display its own details.
+- Input validation prevents invalid records from being added.
+- Logging helps track application activities and errors.
+- Custom exception handling manages missing library item searches.
 
 ## Learning Outcomes
 
 Through this project, I gained practical experience with:
 
-- Java OOP concepts and encapsulation.
+- Java OOP concepts: Inheritance, Encapsulation, Polymorphism, and Abstraction.
+- Abstract classes and interfaces.
 - Collections Framework (`ArrayList`).
 - Input validation and exception handling.
 - Custom exception creation.
