@@ -7,6 +7,7 @@ import com.prachi.librarymanagementsystem.model.Book;
 import com.prachi.librarymanagementsystem.model.LibraryItem;
 import com.prachi.librarymanagementsystem.model.Magazine;
 
+import com.prachi.librarymanagementsystem.repository.MapRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +19,8 @@ public class LibraryService {
     private static final Logger logger =
             LoggerFactory.getLogger(LibraryService.class);
 
-    private List<LibraryItem> items = new ArrayList<>();
+    private final MapRepository<LibraryItem, Integer> repository =
+            new MapRepository<>(LibraryItem::getItemId);
 
     // Add any library item
     public void addItem(LibraryItem item) {
@@ -58,14 +60,13 @@ public class LibraryService {
             }
         }
 
-        for (LibraryItem existingItem : items) {
-            if (existingItem.getItemId() == item.getItemId()) {
-                logger.warn("Duplicate Item ID: {}", item.getItemId());
-                return;
-            }
+
+        if (repository.findById(item.getItemId()) != null) {
+            logger.warn("Duplicate Item ID: {}", item.getItemId());
+            return;
         }
 
-        items.add(item);
+        repository.add(item);
         logger.info("Library item added successfully. ID: {}",
                 item.getItemId());
     }
@@ -82,12 +83,12 @@ public class LibraryService {
     // Display all library items
     public void displayItems() {
 
-        if (items.isEmpty()) {
+        if (repository.findAll().isEmpty()) {
             System.out.println("No items available in library.");
             return;
         }
 
-        for (LibraryItem item : items) {
+        for (LibraryItem item : repository.findAll()) {
             item.displayDetails();
             System.out.println("----------------------");
         }
@@ -101,19 +102,19 @@ public class LibraryService {
     // Search any library item
     public LibraryItem searchItem(int itemId) {
 
-        for (LibraryItem item : items) {
-            if (item.getItemId() == itemId) {
-                logger.info("Library item found. ID: {}", itemId);
-                return item;
-            }
+        LibraryItem item = repository.findById(itemId);
+
+        if (item != null) {
+            logger.info("Library item found. ID: {}", itemId);
+            return item;
         }
 
         logger.error("Library item not found. ID: {}", itemId);
+
         throw new BookNotFoundException(
                 "Library item with ID " + itemId + " not found."
         );
     }
-
     // Existing book-specific search method
     public Book searchBook(int bookId) {
 
