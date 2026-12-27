@@ -10,11 +10,13 @@ import com.prachi.librarymanagementsystem.model.Magazine;
 import com.prachi.librarymanagementsystem.repository.MapRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class LibraryService {
+
 
     private static final Logger logger =
             LoggerFactory.getLogger(LibraryService.class);
@@ -22,6 +24,18 @@ public class LibraryService {
     private final MapRepository<LibraryItem, Integer> repository =
             new MapRepository<>(LibraryItem::getItemId);
 
+    public List<LibraryItem> getAllItems() {
+        return repository.findAll();
+    }
+
+    public List<LibraryItem> searchItemsByTitle(String title) {
+        return repository.findAll()
+                .stream()
+                .filter(item -> item.getTitle()
+                        .toLowerCase()
+                        .contains(title.toLowerCase()))
+                .toList();
+    }
     // Add any library item
     public void addItem(LibraryItem item) {
 
