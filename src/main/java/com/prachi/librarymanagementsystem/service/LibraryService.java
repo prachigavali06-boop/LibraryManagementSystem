@@ -6,8 +6,8 @@ import com.prachi.librarymanagementsystem.interfaces.Borrowable;
 import com.prachi.librarymanagementsystem.model.Book;
 import com.prachi.librarymanagementsystem.model.LibraryItem;
 import com.prachi.librarymanagementsystem.model.Magazine;
+import com.prachi.librarymanagementsystem.repository.LibraryItemRepository;
 
-import com.prachi.librarymanagementsystem.repository.MapRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,76 +16,88 @@ import java.util.List;
 
 @Service
 public class LibraryService {
-
+    public List<LibraryItem> getAvailableItems() {
+        return repository.findAvailableItems();
+    }
 
     private static final Logger logger =
             LoggerFactory.getLogger(LibraryService.class);
 
-    private final MapRepository<LibraryItem, Integer> repository =
-            new MapRepository<>(LibraryItem::getItemId);
+    private final LibraryItemRepository repository;
 
+    // Constructor injection
+    public LibraryService(LibraryItemRepository repository) {
+        this.repository = repository;
+    }
+
+    // Retrieve all items from MySQL
     public List<LibraryItem> getAllItems() {
         return repository.findAll();
     }
 
+    // Search items using custom JPQL query
     public List<LibraryItem> searchItemsByTitle(String title) {
-        return repository.findAll()
-                .stream()
-                .filter(item -> item.getTitle()
-                        .toLowerCase()
-                        .contains(title.toLowerCase()))
-                .toList();
+        return repository.searchByTitle(title);
     }
+
     // Add any library item
     public void addItem(LibraryItem item) {
 
         if (item == null) {
-            logger.warn("Attempted to add a null library item");
-            return;
+            throw new IllegalArgumentException(
+                    "Library item cannot be null."
+            );
         }
 
         if (item.getItemId() <= 0) {
-            logger.warn("Invalid Item ID: {}", item.getItemId());
-            return;
+            throw new IllegalArgumentException(
+                    "Item ID must be greater than zero."
+            );
         }
 
         if (item.getTitle() == null || item.getTitle().isBlank()) {
-            logger.warn("Invalid or blank item title");
-            return;
+            throw new IllegalArgumentException(
+                    "Item title cannot be empty."
+            );
         }
 
         if (item instanceof Book book &&
                 (book.getAuthor() == null || book.getAuthor().isBlank())) {
-            logger.warn("Invalid or blank author name");
-            return;
+            throw new IllegalArgumentException(
+                    "Author name cannot be empty."
+            );
         }
+
         if (item instanceof Magazine magazine) {
 
             if (magazine.getPublisher() == null ||
                     magazine.getPublisher().isBlank()) {
-
-                logger.warn("Invalid or blank magazine publisher");
-                return;
+                throw new IllegalArgumentException(
+                        "Magazine publisher cannot be empty."
+                );
             }
 
             if (magazine.getIssueNumber() <= 0) {
-                logger.warn("Invalid magazine issue number");
-                return;
+                throw new IllegalArgumentException(
+                        "Issue number must be greater than zero."
+                );
             }
         }
 
-
-        if (repository.findById(item.getItemId()) != null) {
-            logger.warn("Duplicate Item ID: {}", item.getItemId());
-            return;
+        if (repository.existsById(item.getItemId())) {
+            throw new IllegalArgumentException(
+                    "Library item with ID " + item.getItemId()
+                            + " already exists."
+            );
         }
 
-        repository.add(item);
-        logger.info("Library item added successfully. ID: {}",
+        repository.save(item);
+
+        logger.info("Library item saved successfully. ID: {}",
                 item.getItemId());
     }
 
-    // Existing methods retained for compatibility
+
     public void addBook(Book book) {
         addItem(book);
     }
@@ -97,39 +109,37 @@ public class LibraryService {
     // Display all library items
     public void displayItems() {
 
-        if (repository.findAll().isEmpty()) {
+        List<LibraryItem> items = repository.findAll();
+
+        if (items.isEmpty()) {
             System.out.println("No items available in library.");
             return;
         }
 
-        for (LibraryItem item : repository.findAll()) {
+        for (LibraryItem item : items) {
             item.displayDetails();
             System.out.println("----------------------");
         }
     }
 
-    // Existing method retained for compatibility
     public void displayBooks() {
         displayItems();
     }
 
-    // Search any library item
+    // Search any item by ID
     public LibraryItem searchItem(int itemId) {
 
-        LibraryItem item = repository.findById(itemId);
+        return repository.findById(itemId)
+                .orElseThrow(() -> {
+                    logger.error("Library item not found. ID: {}", itemId);
 
-        if (item != null) {
-            logger.info("Library item found. ID: {}", itemId);
-            return item;
-        }
-
-        logger.error("Library item not found. ID: {}", itemId);
-
-        throw new BookNotFoundException(
-                "Library item with ID " + itemId + " not found."
-        );
+                    return new BookNotFoundException(
+                            "Library item with ID " + itemId + " not found."
+                    );
+                });
     }
-    // Existing book-specific search method
+
+    // Search specifically for a book
     public Book searchBook(int bookId) {
 
         LibraryItem item = searchItem(bookId);
@@ -150,6 +160,7 @@ public class LibraryService {
 
         if (item instanceof Borrowable borrowable) {
             borrowable.issueItem();
+            repository.save(item);
         } else {
             logger.warn("Item cannot be borrowed. ID: {}", itemId);
         }
@@ -162,12 +173,12 @@ public class LibraryService {
 
         if (item instanceof Borrowable borrowable) {
             borrowable.returnItem();
+            repository.save(item);
         } else {
             logger.warn("Item cannot be returned. ID: {}", itemId);
         }
     }
 
-    // Existing methods retained for compatibility
     public void issueBook(int bookId) {
         issueItem(bookId);
     }

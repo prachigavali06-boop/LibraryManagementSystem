@@ -1,12 +1,15 @@
+
 package com.prachi.librarymanagementsystem.model;
 
 import com.prachi.librarymanagementsystem.interfaces.Borrowable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.DiscriminatorValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static jdk.jfr.FlightRecorder.isAvailable;
-
-public class Magazine  extends LibraryItem implements Borrowable {
+@Entity
+@DiscriminatorValue("MAGAZINE")
+public class Magazine extends LibraryItem implements Borrowable {
 
     private static final Logger logger =
             LoggerFactory.getLogger(Magazine.class);
@@ -14,7 +17,12 @@ public class Magazine  extends LibraryItem implements Borrowable {
     private String publisher;
     private int issueNumber;
 
-    public Magazine(int itemId, String title,String publisher, int issueNumber) {
+    // Required by Hibernate
+    protected Magazine() {
+    }
+
+    public Magazine(int itemId, String title,
+                    String publisher, int issueNumber) {
         super(itemId, title);
         this.publisher = publisher;
         this.issueNumber = issueNumber;

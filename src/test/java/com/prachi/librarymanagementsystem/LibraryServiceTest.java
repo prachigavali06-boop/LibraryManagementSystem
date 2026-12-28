@@ -1,250 +1,193 @@
+
 package com.prachi.librarymanagementsystem.service;
-import com.prachi.librarymanagementsystem.model.Magazine;
-import com.prachi.librarymanagementsystem.model.LibraryItem;
+
 import com.prachi.librarymanagementsystem.exception.BookNotFoundException;
 import com.prachi.librarymanagementsystem.model.Book;
+import com.prachi.librarymanagementsystem.model.LibraryItem;
+import com.prachi.librarymanagementsystem.model.Magazine;
+import com.prachi.librarymanagementsystem.repository.LibraryItemRepository;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class LibraryServiceTest {
 
-    @Test
-    void testAddBook() {
+    private LibraryItemRepository repository;
+    private LibraryService libraryService;
 
-        // Arrange
-        LibraryService libraryService = new LibraryService();
-        Book book = new Book(101, "Java Programming", "James Gosling");
-
-        // Act
-        libraryService.addBook(book);
-
-        // Assert
-        Book result = libraryService.searchBook(101);
-
-        assertNotNull(result);
-        assertEquals("Java Programming", result.getTitle());
-        assertEquals("James Gosling", result.getAuthor());
-        assertTrue(result.isAvailable());
+    @BeforeEach
+    void setUp() {
+        repository = mock(LibraryItemRepository.class);
+        libraryService = new LibraryService(repository);
     }
 
+    @Test
+    void testAddBook() {
+        Book book = new Book(101, "Java Programming", "James Gosling");
+
+        when(repository.existsById(101)).thenReturn(false);
+        when(repository.save(book)).thenReturn(book);
+
+        libraryService.addBook(book);
+
+        verify(repository).save(book);
+    }
 
     @Test
     void testDuplicateBookId() {
+        Book book = new Book(101, "Java Programming", "James Gosling");
 
-        // Arrange
-        LibraryService libraryService = new LibraryService();
+        when(repository.existsById(101)).thenReturn(true);
 
-        Book book1 = new Book(101, "Java Programming", "James Gosling");
-        Book book2 = new Book(101, "Clean Code", "Robert Martin");
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(book));
 
-        // Act
-        libraryService.addBook(book1);
-        libraryService.addBook(book2);
-
-        // Assert
-        Book result = libraryService.searchBook(101);
-
-        assertEquals("Java Programming", result.getTitle());
+        verify(repository, never()).save(any());
     }
 
     @Test
     void testSearchBook() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(102, "Effective Java", "Joshua Bloch");
 
-        libraryService.addBook(book);
+        when(repository.findById(102))
+                .thenReturn(Optional.of(book));
 
-        // Act
         Book result = libraryService.searchBook(102);
 
-        // Assert
         assertNotNull(result);
-        assertEquals(102, result.getItemId());
         assertEquals("Effective Java", result.getTitle());
+        assertEquals(102, result.getItemId());
     }
 
     @Test
     void testBookNotFoundException() {
+        when(repository.findById(999))
+                .thenReturn(Optional.empty());
 
-        // Arrange
-        LibraryService libraryService = new LibraryService();
-
-        // Act & Assert
         BookNotFoundException exception = assertThrows(
                 BookNotFoundException.class,
                 () -> libraryService.searchBook(999)
         );
 
-        assertEquals("Library item with ID 999 not found.", exception.getMessage());
+        assertEquals(
+                "Library item with ID 999 not found.",
+                exception.getMessage()
+        );
     }
-
 
     @Test
     void testIssueBook() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(103, "Clean Code", "Robert Martin");
 
-        libraryService.addBook(book);
+        when(repository.findById(103))
+                .thenReturn(Optional.of(book));
 
-        // Act
         libraryService.issueBook(103);
 
-        // Assert
         assertFalse(book.isAvailable());
+        verify(repository).save(book);
     }
-
 
     @Test
     void testReturnBook() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(104, "Head First Java", "Kathy Sierra");
 
-        libraryService.addBook(book);
+        book.setAvailable(false);
 
-        // Act
-        libraryService.issueBook(104);
+        when(repository.findById(104))
+                .thenReturn(Optional.of(book));
+
         libraryService.returnBook(104);
 
-        // Assert
         assertTrue(book.isAvailable());
+        verify(repository).save(book);
     }
 
     @Test
     void testIssueAlreadyIssuedBook() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(105, "Java Basics", "John Smith");
 
-        libraryService.addBook(book);
+        book.setAvailable(false);
 
-        // Act
-        libraryService.issueBook(105);
+        when(repository.findById(105))
+                .thenReturn(Optional.of(book));
+
         libraryService.issueBook(105);
 
-        // Assert
         assertFalse(book.isAvailable());
     }
 
     @Test
     void testReturnAlreadyAvailableBook() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(106, "Spring Boot Basics", "Craig Walls");
 
-        libraryService.addBook(book);
+        when(repository.findById(106))
+                .thenReturn(Optional.of(book));
 
-        // Act
         libraryService.returnBook(106);
 
-        // Assert
         assertTrue(book.isAvailable());
     }
 
     @Test
     void testInvalidBookId() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(0, "Java Programming", "James Gosling");
 
-        // Act
-        libraryService.addBook(book);
-
-        // Assert
-        assertThrows(
-                BookNotFoundException.class,
-                () -> libraryService.searchBook(0)
-        );
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(book));
     }
-
 
     @Test
     void testBlankBookTitle() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(107, "   ", "James Gosling");
 
-        // Act
-        libraryService.addBook(book);
-
-        // Assert
-        assertThrows(
-                BookNotFoundException.class,
-                () -> libraryService.searchBook(107)
-        );
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(book));
     }
 
     @Test
     void testBlankAuthorName() {
-
-        // Arrange
-        LibraryService libraryService = new LibraryService();
         Book book = new Book(108, "Java Programming", "   ");
 
-        // Act
-        libraryService.addBook(book);
-
-        // Assert
-        assertThrows(
-                BookNotFoundException.class,
-                () -> libraryService.searchBook(108)
-        );
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(book));
     }
-
 
     @Test
     void testAddNullBook() {
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(null));
 
-        // Arrange
-        LibraryService libraryService = new LibraryService();
-
-        // Act & Assert
-        assertDoesNotThrow(() -> libraryService.addBook(null));
-
-        assertThrows(
-                BookNotFoundException.class,
-                () -> libraryService.searchBook(101)
-        );
+        verify(repository, never()).save(any());
     }
 
     @Test
     void testAddMagazine() {
-
-        LibraryService libraryService = new LibraryService();
-
         Magazine magazine = new Magazine(
                 201, "Tech Today", "Tech Publications", 5
         );
 
+        when(repository.existsById(201)).thenReturn(false);
+        when(repository.save(magazine)).thenReturn(magazine);
+
         libraryService.addMagazine(magazine);
 
-        LibraryItem result = libraryService.searchItem(201);
-
-        assertNotNull(result);
-        assertEquals("Tech Today", result.getTitle());
-        assertTrue(result.isAvailable());
+        verify(repository).save(magazine);
     }
 
     @Test
     void testIssueAndReturnMagazine() {
-
-        LibraryService libraryService = new LibraryService();
-
         Magazine magazine = new Magazine(
                 202, "Science Today", "Science Publications", 10
         );
 
-        libraryService.addMagazine(magazine);
+        when(repository.findById(202))
+                .thenReturn(Optional.of(magazine));
 
         libraryService.issueItem(202);
 
@@ -257,49 +200,38 @@ class LibraryServiceTest {
 
     @Test
     void testDuplicateIdAcrossBookAndMagazine() {
-
-        LibraryService libraryService = new LibraryService();
-
         Book book = new Book(301, "Java Basics", "James Gosling");
+
+        when(repository.existsById(301)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addBook(book));
 
         Magazine magazine = new Magazine(
                 301, "Tech Today", "Tech Publications", 5
         );
 
-        libraryService.addBook(book);
-        libraryService.addMagazine(magazine);
-
-        LibraryItem result = libraryService.searchItem(301);
-
-        assertTrue(result instanceof Book);
-        assertEquals("Java Basics", result.getTitle());
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(magazine));
     }
 
     @Test
     void testBlankMagazinePublisher() {
-        LibraryService libraryService = new LibraryService();
-
         Magazine magazine = new Magazine(
                 401, "Tech Today", "", 5
         );
 
-        libraryService.addMagazine(magazine);
-
-        assertThrows(BookNotFoundException.class,
-                () -> libraryService.searchItem(401));
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(magazine));
     }
 
     @Test
     void testInvalidMagazineIssueNumber() {
-        LibraryService libraryService = new LibraryService();
-
         Magazine magazine = new Magazine(
                 402, "Science Today", "Science Publications", -1
         );
 
-        libraryService.addMagazine(magazine);
-
-        assertThrows(BookNotFoundException.class,
-                () -> libraryService.searchItem(402));
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(magazine));
     }
 }
