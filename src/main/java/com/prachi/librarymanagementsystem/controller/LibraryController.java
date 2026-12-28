@@ -80,8 +80,6 @@ public class LibraryController {
     }
 
 
-
-
     @GetMapping("/items")
     public List<LibraryItem> getAllItems() {
         return libraryService.getAllItems();
@@ -124,4 +122,5 @@ public class LibraryController {
     public List<LibraryItem> getAvailableItems() {
         return libraryService.getAvailableItems();
     }
+
 }

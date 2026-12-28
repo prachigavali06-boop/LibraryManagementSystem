@@ -27,3 +27,20 @@ Custom JPQL queries are used for:
 
 ## 5. Configuration
 Database URL, username and password are configured through environment variables instead of hardcoding credentials.
+
+## 6. Global Exception Handling and Logging
+
+- Implemented centralized exception handling using `@RestControllerAdvice`.
+- Handled `BookNotFoundException` with HTTP 404.
+- Handled `IllegalArgumentException` with HTTP 400.
+- Added a general `Exception` handler for unexpected errors with HTTP 500.
+- Used SLF4J with Logback for application logging.
+- Warning logs record expected errors and invalid requests.
+- Error logs capture unexpected exceptions with stack traces.
+- Sensitive internal exception details are not exposed in API responses.
+
+### 7. Error Handling Tests
+
+- Verified HTTP 404 for missing library items.
+- Verified HTTP 400 for invalid book input.
+- Verified HTTP 500 for unexpected application exceptions.
