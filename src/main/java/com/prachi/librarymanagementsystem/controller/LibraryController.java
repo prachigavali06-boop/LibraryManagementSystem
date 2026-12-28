@@ -27,7 +27,7 @@ public class LibraryController {
     }
 
 
-    @GetMapping("/library")
+    @GetMapping
     public String getLibrary() {
         return "Welcome to Library Management System API!";
     }
