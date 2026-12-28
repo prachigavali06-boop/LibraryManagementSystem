@@ -386,6 +386,17 @@ The application uses `GlobalExceptionHandler` with `@RestControllerAdvice` to ha
 
 `ErrorResponse` provides structured JSON error responses.
 
+The following HTTP errors are handled:
+
+- **400 Bad Request:** Invalid or missing request input and validation errors.
+- **404 Not Found:** Requested library item does not exist.
+- **500 Internal Server Error:** Unexpected application errors.
+
+SLF4J with Logback is used for logging:
+- Warning logs record invalid requests and expected exceptions.
+- Error logs capture unexpected application exceptions and stack traces.
+- Internal exception details are not exposed in API responses.
+
 ## CORS Configuration
 
 The REST controller uses `@CrossOrigin` to allow requests from the frontend development server.
