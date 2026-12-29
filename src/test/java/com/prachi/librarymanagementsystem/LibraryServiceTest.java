@@ -1,6 +1,7 @@
-
 package com.prachi.librarymanagementsystem.service;
+import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import com.prachi.librarymanagementsystem.exception.BookNotFoundException;
 import com.prachi.librarymanagementsystem.model.Book;
 import com.prachi.librarymanagementsystem.model.LibraryItem;
@@ -12,6 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -234,4 +238,89 @@ class LibraryServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> libraryService.addMagazine(magazine));
     }
+
+
+    @Test
+    void testAddNullMagazine() {
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(null));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void testBlankMagazineTitle() {
+        Magazine magazine = new Magazine(
+                403, "   ", "Science Publications", 10
+        );
+
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(magazine));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void testIssueNonExistentItem() {
+        when(repository.findById(999)).thenReturn(Optional.empty());
+
+        assertThrows(BookNotFoundException.class,
+                () -> libraryService.issueItem(999));
+    }
+
+    @Test
+    void testReturnNonExistentItem() {
+        when(repository.findById(999)).thenReturn(Optional.empty());
+
+        assertThrows(BookNotFoundException.class,
+                () -> libraryService.returnItem(999));
+    }
+
+    @Test
+    void testInvalidMagazineDoesNotAccessRepository() {
+        Magazine magazine = new Magazine(
+                404, "Science Today", "   ", 10
+        );
+
+        assertThrows(IllegalArgumentException.class,
+                () -> libraryService.addMagazine(magazine));
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void testGetAllItems() {
+        List<LibraryItem> items = List.of(
+                new Book(501, "Java Basics", "James Gosling"),
+                new Magazine(502, "Science Today", "Science Publications", 5)
+        );
+
+        when(repository.findAll()).thenReturn(items);
+
+        assertEquals(items, libraryService.getAllItems());
+    }
+
+    @Test
+    void testGetAvailableItems() {
+        List<LibraryItem> items = List.of(
+                new Book(501, "Java Basics", "James Gosling")
+        );
+
+        when(repository.findAvailableItems()).thenReturn(items);
+
+        assertEquals(items, libraryService.getAvailableItems());
+    }
+
+    @Test
+    void testSearchItemsByTitle() {
+        List<LibraryItem> items = List.of(
+                new Book(501, "Java Basics", "James Gosling")
+        );
+
+        when(repository.searchByTitle("Java"))
+                .thenReturn(items);
+
+        assertEquals(items, libraryService.searchItemsByTitle("Java"));
+    }
+
 }
