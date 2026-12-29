@@ -1,55 +1,53 @@
-# LibraryManagementSystem
+# Library Management System
+
+[![Java CI - Library Management System](https://github.com/prachigavali06-boop/LibraryManagementSystem/actions/workflows/maven.yml/badge.svg)](https://github.com/prachigavali06-boop/LibraryManagementSystem/actions/workflows/maven.yml)
 
 A Java-based Library Management System developed using Core Java, Maven, Spring Boot, Spring Data JPA, Hibernate, and MySQL.
 
-This project demonstrates object-oriented programming, generic repositories, Java Collections Framework, REST API development, database integration, request validation, exception handling, logging, and automated testing.
+This project demonstrates object-oriented programming, Java Generics, Collections Framework, REST API development, database integration, input validation, exception handling, logging, unit testing, and Continuous Integration (CI).
 
-The application supports different types of library items, including Books and Magazines, using inheritance, abstraction, encapsulation, and polymorphism. It also implements generic repositories using Map, Set, and sorted List collections.
+The application supports different types of library items, including Books and Magazines, using inheritance, abstraction, encapsulation, and polymorphism. It also demonstrates generic repository implementations using Map, Set, and sorted List collections.
 
-The Spring Boot REST API uses Hibernate and MySQL for persistent storage, allowing library items to remain saved even after application restarts.
+The Spring Boot REST API uses Hibernate and MySQL for persistent data storage.
 
 ## Features
 
 ### Core Java Features
 
-- **Add Library Items:** Add books and magazines with unique IDs and required details.
-- **Display Library Items:** View library items with their availability status.
-- **Search Items:** Search library items using their unique ID.
-- **Issue Items:** Issue available books and magazines.
-- **Return Items:** Return previously issued library items.
-- **Generic Repository:** Implement reusable CRUD operations using Java Generics.
-- **Multiple Collection Implementations:** Manage data using HashMap, HashSet, and sorted ArrayList.
-- **Input Validation:** Validate item IDs, titles, authors, publishers, magazine issue numbers, and duplicate entries.
-- **Exception Handling:** Handle missing library items using custom exception handling.
-- **Logging:** Record application events, warnings, and errors using SLF4J and Logback.
-- **Unit Testing:** Verify application functionality and edge cases using JUnit 5.
+- Add and manage Books and Magazines.
+- Display and search library items.
+- Issue and return library items.
+- Implement reusable generic repositories.
+- Manage data using HashMap, HashSet, and ArrayList.
+- Validate IDs, titles, authors, publishers, and magazine issue numbers.
+- Prevent duplicate item IDs.
+- Handle exceptions using custom exception classes.
+- Record application events using SLF4J and Logback.
 
 ### Spring Boot REST API Features
 
 - RESTful endpoints for managing library items.
 - Add Books and Magazines through POST requests.
 - Retrieve all library items.
-- Search library items using title query parameters.
-- Retrieve items using their unique IDs.
-- Retrieve only available library items.
-- Issue and return library items using PUT requests.
-- Request validation and duplicate ID checking.
+- Search items by title.
+- Retrieve items using unique IDs.
+- Retrieve available library items.
+- Issue and return items using PUT requests.
+- Validate incoming requests.
 - Centralized exception handling using `@RestControllerAdvice`.
 - Structured JSON error responses.
 - CORS configuration for frontend integration.
 
 ### JPA, Hibernate and MySQL Features
 
-- MySQL database integration for permanent data storage.
+- MySQL database integration.
 - Hibernate ORM for object-relational mapping.
 - JPA entities for LibraryItem, Book, and Magazine.
-- `SINGLE_TABLE` inheritance strategy for Book and Magazine.
+- `SINGLE_TABLE` inheritance strategy.
 - Spring Data JPA repository using `JpaRepository`.
-- Custom JPQL queries for searching items by title.
-- Custom JPQL query for retrieving available items.
-- Automatic table creation and updates using Hibernate.
+- Custom JPQL queries.
+- Persistent data storage across application restarts.
 - Environment-variable-based database configuration.
-- Persistent storage across application restarts.
 
 ## OOP Concepts Implemented
 
@@ -58,14 +56,14 @@ The Spring Boot REST API uses Hibernate and MySQL for persistent storage, allowi
 | Inheritance | `Book` and `Magazine` extend `LibraryItem`. |
 | Encapsulation | Private fields with getters and setters. |
 | Abstraction | `LibraryItem` is an abstract class and `Borrowable` defines an interface contract. |
-| Polymorphism | `displayDetails()` has different implementations for books and magazines. |
+| Polymorphism | `displayDetails()` has different implementations for Books and Magazines. |
 
 ## Technologies Used
 
-- Java (JDK 17+)
+- Java 17
 - Spring Boot 4.2.1
 - Spring Boot Web MVC
-- Spring Boot Data JPA
+- Spring Data JPA
 - Hibernate ORM
 - MySQL 8
 - Maven
@@ -74,51 +72,32 @@ The Spring Boot REST API uses Hibernate and MySQL for persistent storage, allowi
 - JUnit 5
 - Mockito
 - Spring MockMvc
-- SLF4J
-- Logback
-- IntelliJ IDEA
+- SLF4J and Logback
 - Git and GitHub
+- GitHub Actions
+- IntelliJ IDEA
 
 ## Project Structure
 
 ```text
 LibraryManagementSystem/
 │
+├── .github/
+│   └── workflows/
+│       └── maven.yml
+│
 ├── src/
 │   ├── main/
 │   │   ├── java/
 │   │   │   └── com/prachi/librarymanagementsystem/
 │   │   │       ├── LibraryManagementApplication.java
-│   │   │       ├── Main.java
-│   │   │       │
 │   │   │       ├── controller/
-│   │   │       │   └── LibraryController.java
-│   │   │       │
 │   │   │       ├── dto/
-│   │   │       │   └── BookRequest.java
-│   │   │       │
 │   │   │       ├── interfaces/
-│   │   │       │   └── Borrowable.java
-│   │   │       │
 │   │   │       ├── model/
-│   │   │       │   ├── LibraryItem.java
-│   │   │       │   ├── Book.java
-│   │   │       │   └── Magazine.java
-│   │   │       │
 │   │   │       ├── service/
-│   │   │       │   └── LibraryService.java
-│   │   │       │
 │   │   │       ├── exception/
-│   │   │       │   ├── BookNotFoundException.java
-│   │   │       │   ├── ErrorResponse.java
-│   │   │       │   └── GlobalExceptionHandler.java
-│   │   │       │
 │   │   │       └── repository/
-│   │   │           ├── LibraryItemRepository.java
-│   │   │           ├── GenericRepository.java
-│   │   │           ├── MapRepository.java
-│   │   │           ├── SetRepository.java
-│   │   │           └── SortedListRepository.java
 │   │   │
 │   │   └── resources/
 │   │       └── application.properties
@@ -128,6 +107,8 @@ LibraryManagementSystem/
 │           └── com/prachi/librarymanagementsystem/
 │
 ├── DESIGN_NOTES.md
+├── mvnw
+├── mvnw.cmd
 ├── pom.xml
 └── README.md
 ```
@@ -138,6 +119,7 @@ LibraryManagementSystem/
 
 ```bash
 git clone https://github.com/prachigavali06-boop/LibraryManagementSystem.git
+cd LibraryManagementSystem
 ```
 
 ### 2. Open the Project
@@ -156,7 +138,7 @@ CREATE DATABASE library_management;
 
 ### 4. Configure Environment Variables
 
-Set the following environment variables in your IntelliJ IDEA Run Configuration:
+Configure the following environment variables in your IntelliJ IDEA Run Configuration:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/library_management
@@ -170,24 +152,26 @@ Do not commit your actual database password to GitHub.
 
 Run `LibraryManagementApplication.java` from IntelliJ IDEA.
 
-The application starts at:
+Application URL:
 
 ```text
 http://localhost:8080
 ```
 
-Hibernate automatically creates or updates the database table using the configured JPA settings.
+Hibernate automatically creates or updates the database tables according to the configured JPA settings.
 
-### 6. Run the Original Core Java Application
+### 6. Run Automated Tests
 
-Run `Main.java` to execute the console-based application, if required.
+On Windows PowerShell:
 
-### 7. Run Tests
+```powershell
+.\mvnw.cmd clean test
+```
 
-Execute:
+On Linux/macOS:
 
 ```bash
-mvn test
+./mvnw clean test
 ```
 
 ## REST API Documentation
@@ -202,7 +186,7 @@ http://localhost:8080/api/library
 
 | HTTP Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/library/library` | Display API welcome message |
+| GET | `/api/library` | Display API welcome message |
 | GET | `/api/library/items` | Retrieve all library items |
 | GET | `/api/library/items/{id}` | Retrieve item by ID |
 | GET | `/api/library/search?title=java` | Search items by title |
@@ -212,15 +196,13 @@ http://localhost:8080/api/library
 | PUT | `/api/library/items/{id}/issue` | Issue an item |
 | PUT | `/api/library/items/{id}/return` | Return an item |
 
-### 1. Add a Book
-
-**Request:**
+### Add a Book
 
 ```http
-POST http://localhost:8080/api/library/books
+POST /api/library/books
 ```
 
-**JSON Body:**
+Example JSON:
 
 ```json
 {
@@ -231,15 +213,13 @@ POST http://localhost:8080/api/library/books
 }
 ```
 
-### 2. Add a Magazine
-
-**Request:**
+### Add a Magazine
 
 ```http
-POST http://localhost:8080/api/library/magazines
+POST /api/library/magazines
 ```
 
-**JSON Body:**
+Example JSON:
 
 ```json
 {
@@ -251,54 +231,46 @@ POST http://localhost:8080/api/library/magazines
 }
 ```
 
-### 3. Retrieve All Library Items
+### Retrieve All Items
 
 ```http
-GET http://localhost:8080/api/library/items
+GET /api/library/items
 ```
 
-Returns all books and magazines stored in the database.
-
-### 4. Search Library Items by Title
+### Search Items by Title
 
 ```http
-GET http://localhost:8080/api/library/search?title=java
+GET /api/library/search?title=java
 ```
 
-Searches for items whose titles contain the provided search text.
+Uses a custom JPQL query to search titles.
 
-This operation uses a custom JPQL query in `LibraryItemRepository`.
-
-### 5. Retrieve an Item by ID
+### Retrieve an Item by ID
 
 ```http
-GET http://localhost:8080/api/library/items/101
+GET /api/library/items/101
 ```
 
-Retrieves the library item using its unique ID.
-
-### 6. Retrieve Available Items
+### Retrieve Available Items
 
 ```http
-GET http://localhost:8080/api/library/available
+GET /api/library/available
 ```
 
-Returns all library items whose availability status is true.
+Returns library items whose availability status is true.
 
-This operation uses a custom JPQL query.
-
-### 7. Issue an Item
+### Issue an Item
 
 ```http
-PUT http://localhost:8080/api/library/items/101/issue
+PUT /api/library/items/101/issue
 ```
 
 Changes the item's availability status to false.
 
-### 8. Return an Item
+### Return an Item
 
 ```http
-PUT http://localhost:8080/api/library/items/101/return
+PUT /api/library/items/101/return
 ```
 
 Changes the item's availability status to true.
@@ -307,19 +279,19 @@ Changes the item's availability status to true.
 
 ### Entity Structure
 
-The application uses an abstract `LibraryItem` entity as the parent of `Book` and `Magazine`.
-
 | Entity | Fields |
 |---|---|
 | LibraryItem | itemId, title, available |
 | Book | author |
 | Magazine | publisher, issueNumber |
 
+`LibraryItem` is the abstract parent entity of `Book` and `Magazine`.
+
 ### Inheritance Strategy
 
 Hibernate uses the `SINGLE_TABLE` inheritance strategy.
 
-- A single database table stores both Books and Magazines.
+- A single database table stores Books and Magazines.
 - The `item_type` discriminator column identifies the entity type.
 - `BOOK` identifies Book records.
 - `MAGAZINE` identifies Magazine records.
@@ -332,7 +304,7 @@ Hibernate uses the `SINGLE_TABLE` inheritance strategy.
 JpaRepository<LibraryItem, Integer>
 ```
 
-It provides built-in database operations such as:
+It provides database operations such as:
 
 - `save()`
 - `findAll()`
@@ -377,7 +349,7 @@ The application validates incoming data before saving library items.
 | 200 OK | Request processed successfully |
 | 201 Created | Library item created successfully |
 | 400 Bad Request | Invalid input or duplicate item ID |
-| 404 Not Found | Requested library item does not exist |
+| 404 Not Found | Requested item does not exist |
 | 500 Internal Server Error | Unexpected server-side error |
 
 ### Global Exception Handling
@@ -386,16 +358,7 @@ The application uses `GlobalExceptionHandler` with `@RestControllerAdvice` to ha
 
 `ErrorResponse` provides structured JSON error responses.
 
-The following HTTP errors are handled:
-
-- **400 Bad Request:** Invalid or missing request input and validation errors.
-- **404 Not Found:** Requested library item does not exist.
-- **500 Internal Server Error:** Unexpected application errors.
-
-SLF4J with Logback is used for logging:
-- Warning logs record invalid requests and expected exceptions.
-- Error logs capture unexpected application exceptions and stack traces.
-- Internal exception details are not exposed in API responses.
+SLF4J with Logback is used for logging warnings and unexpected application errors. Internal exception details are not exposed in API responses.
 
 ## CORS Configuration
 
@@ -407,28 +370,26 @@ Configured origin:
 http://localhost:5173
 ```
 
-This allows a frontend application running on the configured origin to communicate with the backend REST API.
-
 ## Collections Framework and Generic Repositories
 
-The project also demonstrates reusable generic repository implementations using Java Generics and the Collections Framework.
+The project demonstrates reusable generic repository implementations using Java Generics and the Collections Framework.
 
-### 1. GenericRepository
+### GenericRepository
 
 - Defines common CRUD operations.
 - Supports different data types and identifier types through generics.
 
-### 2. MapRepository
+### MapRepository
 
 - Uses `HashMap<ID, T>`.
 - Uses unique IDs as keys for efficient lookup.
 
-### 3. SetRepository
+### SetRepository
 
-- Uses `HashSet<T>` to maintain unique objects.
-- Implements ID-based searching and duplicate checking.
+- Uses `HashSet<T>`.
+- Maintains unique objects and supports ID-based searching.
 
-### 4. SortedListRepository
+### SortedListRepository
 
 - Uses `ArrayList<T>` with a `Comparator<T>`.
 - Maintains records in sorted order.
@@ -437,53 +398,101 @@ These implementations demonstrate collection-based repository design alongside t
 
 ## Testing
 
-The project includes Core Java unit testing and REST API testing.
+The project uses JUnit 5, Mockito, and Spring MockMvc for automated testing.
 
-### Core Java Unit Tests
+### Service-Layer Unit Testing
 
-Testing areas include:
+The service layer includes **25 test cases** covering:
 
-- Adding books and magazines.
+- Adding Books and Magazines.
 - Preventing duplicate item IDs.
 - Searching for library items.
-- Handling item-not-found exceptions.
-- Issuing and returning items.
-- Validating invalid item IDs.
-- Rejecting blank titles and author names.
-- Rejecting invalid magazine details.
-- Testing generic repository CRUD operations.
-
-### Database and API Testing
-
-The following scenarios have been manually verified during development:
-
-- Successful Book creation.
-- Successful Magazine creation.
-- Retrieving all library items.
-- Searching library items by title.
-- Retrieving available items using JPQL.
+- Handling missing items.
 - Issuing and returning library items.
-- Persistent storage after application restart.
-- Rejecting duplicate item IDs with HTTP 400.
-- Handling a missing item with HTTP 404.
+- Validating invalid IDs.
+- Rejecting null and blank inputs.
+- Validating magazine publisher and issue number.
+- Retrieving all items.
+- Retrieving available items.
+- Searching items by title.
+- Verifying repository interactions using Mockito.
 
-Run automated tests using:
+### Mockito
+
+Mockito is used to mock repository dependencies so service-layer tests can verify business logic without requiring actual database operations.
+
+Important Mockito methods used include:
+
+- `mock()`
+- `when()`
+- `thenReturn()`
+- `verify()`
+- `never()`
+- `verifyNoInteractions()`
+
+### Controller and Repository Testing
+
+Additional tests cover REST controller behavior and the generic Map, Set, and SortedList repository implementations.
+
+### Run Tests
+
+Windows:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+Linux/macOS:
 
 ```bash
-mvn test
+./mvnw clean test
 ```
+
+## Continuous Integration with GitHub Actions
+
+The project uses GitHub Actions to automatically build and test the application.
+
+Workflow file:
+
+```text
+.github/workflows/maven.yml
+```
+
+### CI Workflow
+
+The workflow is triggered automatically on:
+
+- Pushes to the `main` branch.
+- Pull requests targeting the `main` branch.
+
+### Automated Steps
+
+1. Check out the repository.
+2. Set up Java 17.
+3. Configure Maven dependency caching.
+4. Execute Maven tests using:
+
+```bash
+./mvnw -B clean test
+```
+
+If any test fails, the workflow reports a failed CI run.
+
+**CI Status:** [View GitHub Actions Workflow](https://github.com/prachigavali06-boop/LibraryManagementSystem/actions)
 
 ## Design Notes
 
 - The project follows a layered architecture consisting of Controller, Service, Repository, Model, DTO, and Exception layers.
 - `LibraryItem` acts as the abstract parent entity.
 - `Book` and `Magazine` inherit common properties.
-- `Borrowable` defines the contract for issuing and returning library items.
+- `Borrowable` defines the contract for issuing and returning items.
 - `LibraryService` manages business logic and validation.
 - `LibraryItemRepository` handles database operations using Spring Data JPA.
 - Hibernate manages entity persistence and object-relational mapping.
 - JPQL is used for custom database queries.
 - `GlobalExceptionHandler` centralizes REST API error handling.
+- Mockito supports isolated service-layer unit testing.
+- GitHub Actions automates testing during code integration.
 - Database credentials are provided through environment variables.
 
 For additional design details, see `DESIGN_NOTES.md`.
@@ -500,8 +509,7 @@ Through this project, I gained practical experience with:
 - Input validation and exception handling.
 - Logging using SLF4J and Logback.
 - Unit testing using JUnit 5 and Mockito.
-- Spring Boot application development.
-- REST API development.
+- REST API development using Spring Boot.
 - Spring Data JPA and Hibernate.
 - Entity mapping and inheritance strategies.
 - MySQL database integration.
@@ -509,6 +517,7 @@ Through this project, I gained practical experience with:
 - Environment-based configuration.
 - Maven project management.
 - Git and GitHub version control.
+- Continuous Integration using GitHub Actions.
 
 ## Author
 
