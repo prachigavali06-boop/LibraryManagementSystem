@@ -2,13 +2,13 @@
 
 [![Java CI - Library Management System](https://github.com/prachigavali06-boop/LibraryManagementSystem/actions/workflows/maven.yml/badge.svg)](https://github.com/prachigavali06-boop/LibraryManagementSystem/actions/workflows/maven.yml)
 
-A Java-based Library Management System developed using Core Java, Maven, Spring Boot, Spring Data JPA, Hibernate, and MySQL.
+A Java-based Library Management System developed using Core Java, Maven, Spring Boot, Spring Security, JWT, Spring Data JPA, Hibernate, and MySQL.
 
-This project demonstrates object-oriented programming, Java Generics, Collections Framework, REST API development, database integration, input validation, exception handling, logging, unit testing, and Continuous Integration (CI).
+This project demonstrates object-oriented programming, Java Generics, Collections Framework, REST API development, database integration, JWT authentication, role-based authorization, input validation, exception handling, logging, unit testing, and Continuous Integration (CI).
 
 The application supports different types of library items, including Books and Magazines, using inheritance, abstraction, encapsulation, and polymorphism. It also demonstrates generic repository implementations using Map, Set, and sorted List collections.
 
-The Spring Boot REST API uses Hibernate and MySQL for persistent data storage.
+The Spring Boot REST API uses Hibernate and MySQL for persistent data storage and Spring Security with JWT for securing API endpoints.
 
 ## Features
 
@@ -49,6 +49,19 @@ The Spring Boot REST API uses Hibernate and MySQL for persistent data storage.
 - Persistent data storage across application restarts.
 - Environment-variable-based database configuration.
 
+### JWT Authentication and Spring Security
+
+- User registration and login functionality.
+- Secure password storage using BCrypt password encoding.
+- JWT generation after successful login.
+- JWT validation using a custom authentication filter.
+- Stateless authentication using Spring Security.
+- Role-based authorization with USER and ADMIN roles.
+- Protected library API endpoints.
+- Only ADMIN users can add Books and Magazines.
+- USER and ADMIN users can access permitted library operations.
+- Custom JSON responses for unauthorized and forbidden requests.
+
 ## OOP Concepts Implemented
 
 | Concept | Implementation |
@@ -63,6 +76,8 @@ The Spring Boot REST API uses Hibernate and MySQL for persistent data storage.
 - Java 17
 - Spring Boot 4.2.1
 - Spring Boot Web MVC
+- Spring Security
+- JWT (JJWT 0.12.6)
 - Spring Data JPA
 - Hibernate ORM
 - MySQL 8
@@ -72,6 +87,7 @@ The Spring Boot REST API uses Hibernate and MySQL for persistent data storage.
 - JUnit 5
 - Mockito
 - Spring MockMvc
+- BCrypt Password Encoder
 - SLF4J and Logback
 - Git and GitHub
 - GitHub Actions
@@ -90,14 +106,16 @@ LibraryManagementSystem/
 │   ├── main/
 │   │   ├── java/
 │   │   │   └── com/prachi/librarymanagementsystem/
-│   │   │       ├── LibraryManagementApplication.java
+│   │   │       ├── config/
 │   │   │       ├── controller/
 │   │   │       ├── dto/
 │   │   │       ├── interfaces/
 │   │   │       ├── model/
+│   │   │       ├── repository/
+│   │   │       ├── security/
 │   │   │       ├── service/
 │   │   │       ├── exception/
-│   │   │       └── repository/
+│   │   │       └── LibraryManagementApplication.java
 │   │   │
 │   │   └── resources/
 │   │       └── application.properties
@@ -144,9 +162,12 @@ Configure the following environment variables in your IntelliJ IDEA Run Configur
 DB_URL=jdbc:mysql://localhost:3306/library_management
 DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
+JWT_SECRET=your_base64_encoded_secret
 ```
 
-Do not commit your actual database password to GitHub.
+`JWT_SECRET` is used to sign and validate JWT tokens. Use a secure Base64-encoded secret containing at least 256 bits of random data.
+
+Do not commit actual database passwords or JWT secrets to GitHub.
 
 ### 5. Run the Spring Boot Application
 
@@ -179,10 +200,73 @@ On Linux/macOS:
 **Base URL:**
 
 ```text
-http://localhost:8080/api/library
+http://localhost:8080
 ```
 
-### Available Endpoints
+### Authentication Endpoints
+
+Authentication endpoints are publicly accessible so users can register and log in.
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user and receive a JWT |
+
+### Register a User
+
+```http
+POST /api/auth/register
+```
+
+Example JSON:
+
+```json
+{
+    "username": "prachi",
+    "password": "your_password"
+}
+```
+
+A successful registration creates a USER account and returns an authentication token.
+
+### Login
+
+```http
+POST /api/auth/login
+```
+
+Example JSON:
+
+```json
+{
+    "username": "prachi",
+    "password": "your_password"
+}
+```
+
+After successful authentication, the API returns an authentication response containing:
+
+- JWT token
+- Username
+- User role
+
+### Using the JWT Token
+
+For protected endpoints, include the token in the HTTP Authorization header.
+
+```http
+Authorization: Bearer <your_jwt_token>
+```
+
+The JWT authentication filter validates the token and establishes the user's authentication context before the request reaches the controller.
+
+### Library API Endpoints
+
+**Base URL:**
+
+```text
+http://localhost:8080/api/library
+```
 
 | HTTP Method | Endpoint | Description |
 |---|---|---|
@@ -196,6 +280,22 @@ http://localhost:8080/api/library
 | PUT | `/api/library/items/{id}/issue` | Issue an item |
 | PUT | `/api/library/items/{id}/return` | Return an item |
 
+All library endpoints require authentication.
+
+### Role-Based Access Control
+
+| Operation | USER | ADMIN |
+|---|---|---|
+| View library items | Allowed | Allowed |
+| Search library items | Allowed | Allowed |
+| View available items | Allowed | Allowed |
+| Issue an item | Allowed | Allowed |
+| Return an item | Allowed | Allowed |
+| Add a book | Not allowed | Allowed |
+| Add a magazine | Not allowed | Allowed |
+
+Newly registered users receive the USER role automatically. Users cannot select the ADMIN role during registration.
+
 ### Add a Book
 
 ```http
@@ -206,12 +306,14 @@ Example JSON:
 
 ```json
 {
-    "itemId": 101,
-    "title": "Java Basics",
-    "author": "James Gosling",
+    "itemId": 301,
+    "title": "Spring Security Guide",
+    "author": "Prachi",
     "available": true
 }
 ```
+
+Requires ADMIN authorization.
 
 ### Add a Magazine
 
@@ -230,6 +332,8 @@ Example JSON:
     "available": true
 }
 ```
+
+Requires ADMIN authorization.
 
 ### Retrieve All Items
 
@@ -284,8 +388,11 @@ Changes the item's availability status to true.
 | LibraryItem | itemId, title, available |
 | Book | author |
 | Magazine | publisher, issueNumber |
+| User | username, password, role |
 
 `LibraryItem` is the abstract parent entity of `Book` and `Magazine`.
+
+`User` stores registered user credentials and roles. Passwords are stored as BCrypt hashes rather than plain text.
 
 ### Inheritance Strategy
 
@@ -312,6 +419,8 @@ It provides database operations such as:
 - `existsById()`
 - `deleteById()`
 
+`UserRepository` manages user records and provides username-based lookup functionality.
+
 ### Custom JPQL Queries
 
 **Search by title:**
@@ -327,6 +436,44 @@ List<LibraryItem> searchByTitle(@Param("title") String title);
 @Query("SELECT i FROM LibraryItem i WHERE i.available = true")
 List<LibraryItem> findAvailableItems();
 ```
+
+## JWT Authentication Architecture
+
+The application uses Spring Security and JSON Web Tokens to secure REST API requests.
+
+### Authentication Flow
+
+1. A user registers using the registration endpoint.
+2. The application encodes the password using BCrypt before storing it.
+3. The user logs in using their username and password.
+4. Spring Security authenticates the credentials.
+5. The application generates a JWT token after successful authentication.
+6. The client sends the token in the Authorization header for protected requests.
+7. `JwtAuthenticationFilter` extracts and validates the token.
+8. User details are loaded from the database.
+9. Spring Security establishes the authentication context.
+10. Role-based authorization determines whether the user can access the requested operation.
+
+### Security Components
+
+| Component | Responsibility |
+|---|---|
+| `SecurityConfig` | Configures security rules, authentication, and authorization |
+| `JwtService` | Generates and validates JWT tokens |
+| `JwtAuthenticationFilter` | Processes JWT tokens in incoming requests |
+| `CustomUserDetailsService` | Loads user details from the database |
+| `PasswordConfig` | Provides BCrypt password encoding |
+| `AuthService` | Handles registration and login |
+| `AuthController` | Exposes authentication endpoints |
+| `CustomAuthenticationEntryPoint` | Handles unauthorized requests |
+| `CustomAccessDeniedHandler` | Handles forbidden requests |
+
+### Security Response Codes
+
+| Status Code | Meaning |
+|---|---|
+| 401 Unauthorized | Missing or invalid authentication |
+| 403 Forbidden | Authenticated user does not have the required role |
 
 ## Request Validation and Error Handling
 
@@ -349,6 +496,8 @@ The application validates incoming data before saving library items.
 | 200 OK | Request processed successfully |
 | 201 Created | Library item created successfully |
 | 400 Bad Request | Invalid input or duplicate item ID |
+| 401 Unauthorized | Authentication is required or invalid |
+| 403 Forbidden | Insufficient permissions |
 | 404 Not Found | Requested item does not exist |
 | 500 Internal Server Error | Unexpected server-side error |
 
@@ -400,9 +549,11 @@ These implementations demonstrate collection-based repository design alongside t
 
 The project uses JUnit 5, Mockito, and Spring MockMvc for automated testing.
 
+The latest complete local test run completed successfully with **55 tests, 0 failures, and 0 errors**.
+
 ### Service-Layer Unit Testing
 
-The service layer includes **25 test cases** covering:
+The service layer includes tests covering:
 
 - Adding Books and Magazines.
 - Preventing duplicate item IDs.
@@ -416,6 +567,15 @@ The service layer includes **25 test cases** covering:
 - Retrieving available items.
 - Searching items by title.
 - Verifying repository interactions using Mockito.
+
+### Authentication Service Testing
+
+Authentication service tests cover:
+
+- Successful user registration.
+- Rejecting duplicate usernames.
+- Successful login.
+- Rejecting invalid login credentials.
 
 ### Mockito
 
@@ -482,7 +642,7 @@ If any test fails, the workflow reports a failed CI run.
 
 ## Design Notes
 
-- The project follows a layered architecture consisting of Controller, Service, Repository, Model, DTO, and Exception layers.
+- The project follows a layered architecture consisting of Controller, Service, Repository, Model, DTO, Security, Config, and Exception layers.
 - `LibraryItem` acts as the abstract parent entity.
 - `Book` and `Magazine` inherit common properties.
 - `Borrowable` defines the contract for issuing and returning items.
@@ -491,9 +651,12 @@ If any test fails, the workflow reports a failed CI run.
 - Hibernate manages entity persistence and object-relational mapping.
 - JPQL is used for custom database queries.
 - `GlobalExceptionHandler` centralizes REST API error handling.
+- Spring Security handles authentication and role-based authorization.
+- JWT provides stateless authentication for protected API endpoints.
+- BCrypt is used for password hashing.
 - Mockito supports isolated service-layer unit testing.
 - GitHub Actions automates testing during code integration.
-- Database credentials are provided through environment variables.
+- Database credentials and JWT secrets are provided through environment variables.
 
 For additional design details, see `DESIGN_NOTES.md`.
 
@@ -514,7 +677,10 @@ Through this project, I gained practical experience with:
 - Entity mapping and inheritance strategies.
 - MySQL database integration.
 - Custom JPQL queries.
-- Environment-based configuration.
+- Spring Security.
+- JWT-based authentication.
+- Role-based authorization.
+- BCrypt password encoding.
 - Maven project management.
 - Git and GitHub version control.
 - Continuous Integration using GitHub Actions.
@@ -522,5 +688,6 @@ Through this project, I gained practical experience with:
 ## Author
 
 **Prachi Sunil Gavali**
+
 
 B.Tech – Information Technology
