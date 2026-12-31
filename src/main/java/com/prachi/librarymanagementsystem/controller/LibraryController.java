@@ -1,16 +1,18 @@
+
 package com.prachi.librarymanagementsystem.controller;
 
 import com.prachi.librarymanagementsystem.dto.BookRequest;
 import com.prachi.librarymanagementsystem.model.Book;
 import com.prachi.librarymanagementsystem.model.Magazine;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.GetMapping;
 import com.prachi.librarymanagementsystem.model.LibraryItem;
 import com.prachi.librarymanagementsystem.service.LibraryService;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,12 +28,13 @@ public class LibraryController {
         this.libraryService = libraryService;
     }
 
-
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping
     public String getLibrary() {
         return "Welcome to Library Management System API!";
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/search")
     public List<LibraryItem> searchItems(
             @RequestParam
@@ -42,11 +45,13 @@ public class LibraryController {
         return libraryService.searchItemsByTitle(title);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/items/{id}")
     public LibraryItem getItemById(@PathVariable int id) {
         return libraryService.searchItem(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/books")
     public ResponseEntity<String> addBook(@RequestBody BookRequest request) {
 
@@ -79,12 +84,13 @@ public class LibraryController {
                 .body("Book added successfully!");
     }
 
-
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/items")
     public List<LibraryItem> getAllItems() {
         return libraryService.getAllItems();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/magazines")
     public ResponseEntity<String> addMagazine(
             @RequestBody Magazine magazine) {
@@ -106,21 +112,23 @@ public class LibraryController {
                 .body("Magazine added successfully!");
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PutMapping("/items/{id}/issue")
     public ResponseEntity<String> issueItem(@PathVariable int id) {
         libraryService.issueItem(id);
         return ResponseEntity.ok("Item issued successfully!");
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PutMapping("/items/{id}/return")
     public ResponseEntity<String> returnItem(@PathVariable int id) {
         libraryService.returnItem(id);
         return ResponseEntity.ok("Item returned successfully!");
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/available")
     public List<LibraryItem> getAvailableItems() {
         return libraryService.getAvailableItems();
     }
-
 }
